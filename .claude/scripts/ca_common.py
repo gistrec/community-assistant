@@ -1,8 +1,10 @@
 """Shared helpers for the community-assistant scripts.
 
 Everything that talks to GitHub goes through ``gh`` here. The only write
-call in the whole code base is ``gh issue create -R gistrec/community-assistant``
+call the /daily routine makes is ``gh issue create -R gistrec/community-assistant``
 in ``publish_issue.py``; every GraphQL document in these scripts is a query.
+``close_draft.py`` also edits, comments on and closes issues in this repo, but
+it is a manual tool for the maintainer and is not on the /daily allow-list.
 """
 
 import hashlib
