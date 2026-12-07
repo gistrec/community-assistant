@@ -51,10 +51,14 @@ changes go into `discovery.json`.
 
 ### 2. Triage
 
-Read `$RUN/index.md` with the `Read` tool. Most lines are off-topic noise —
-decide those from the title and snippet alone. For each line that looks like
-a real technical question on a target topic, read `$RUN/c/NNN.md` (several
-in parallel) and keep it only if **all** of the following hold:
+Read `$RUN/index.md` with the `Read` tool in portions of 50 candidate
+lines (a line range per call). Decide every line of a portion before you
+read on: a reason or a deferral from step 6, or "keep for drafting". Add
+the portion's decisions to `$RUN/decisions.json` right away, so nothing is
+lost if the run stops early. Most lines are off-topic noise — decide those
+from the title and snippet alone. For each line that looks like a real
+technical question on a target topic, read `$RUN/c/NNN.md` (several in
+parallel) and keep it only if **all** of the following hold:
 
 - It is a real technical question mapping to a target topic in `CLAUDE.md`.
 - **Not a bug report, feature request, or question only the maintainers can
@@ -207,15 +211,17 @@ don't exist are left off). It prints `{"ok": true, "issue": "<url>", ...}`.
 
 ### 6. Record triage decisions
 
-So the next run doesn't re-read the same threads, write
-`$RUN/decisions.json` — reason → list of candidate numbers `n`:
+So the next run doesn't re-read the same threads, `$RUN/decisions.json`
+maps a reason to candidate numbers `n`; `deferred` maps a deferral reason
+to candidates that must come back on the next run:
 
 ```json
 {
   "answered": [3, 7],
   "off_topic": [1, 2, 5, 9],
   "not_a_question": [4],
-  "needs_info": [12]
+  "needs_info": [12],
+  "deferred": {"draft_cap": [14], "cooling": [15], "publish_failed": [16]}
 }
 ```
 
@@ -231,11 +237,18 @@ Reasons:
 - Shown again once the thread changes: `attempted` (someone attempted an
   answer and OP hasn't said it failed), `needs_info` (too vague until OP
   adds details), `low_confidence` (would need guesswork).
+- Deferred (not recorded, shown again on the next run): `draft_cap` (left
+  over because the 5-draft / 1-per-repo cap was hit), `cooling` (OP
+  reported a failed attempt less than 3 days ago), `publish_failed` (the
+  publish call failed).
 
-Mark every candidate you decided on, including the ones dropped from the
-index by title alone. Leave unmarked: published drafts (the script records
-them), drafts whose publish call failed, and anything left over because the
-5-draft / 1-per-repo cap was hit.
+Every candidate in the index must be accounted for: decided, deferred, or
+published. `publish_issue.py` records published drafts (and threads it
+found answered) by itself — don't list them. Put a candidate only under a
+reason you actually decided for it. `mark_seen.py` records the decisions,
+then checks coverage: a non-empty `coverage.missing` means exit 1 — read
+those index lines, decide them, add them to the file and run the script
+again with the full file until `missing` is empty.
 
 ### 7. Report
 
@@ -244,9 +257,10 @@ Print a one-line summary per published draft
 and the total count; flag the ones published with a `reject` verdict or
 without a completed review. Also list drafts that were not published
 (`<repo> — <title>: <publish error, or why you dropped it after a reject>`),
-and a short summary of what
-was checked (counts from the `discover.py` summary, why candidates were
-rejected). If nothing was published, end with `No drafts today.`.
+and a short summary of what was checked: counts from the `discover.py`
+summary, the `mark_seen.py` coverage (total / recorded / deferred by
+reason), and why candidates were rejected. If nothing was published, end
+with `No drafts today.`.
 
 ## Hard rules
 
