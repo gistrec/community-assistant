@@ -24,11 +24,14 @@ ROOT = SCRIPTS_DIR.parent.parent
 
 MAX_AGE_DAYS = 30
 MAX_COMMENTS = 5
+# A second answer is allowed once OP has reported every attempt as not
+# working and nobody has written since for this many days (see CLAUDE.md).
+SECOND_ANSWER_IDLE_DAYS = 3
 
 # Cache reasons. Permanent ones never resurface; the others resurface when
 # the thread changes (new comment / reply, or OP edits the body).
 PERMANENT_REASONS = (
-    "answered",         # someone already attempted an answer, or it is solved
+    "answered",         # solved: accepted answer, OP confirmed a fix or answered themselves
     "off_topic",        # not one of the target topics
     "not_a_question",   # bug report, feature request, maintainer-only question
     "skip_domain",      # legal / security-sensitive / medical / financial / personal
@@ -37,6 +40,7 @@ PERMANENT_REASONS = (
     "published",        # an issue was created
 )
 RECHECK_REASONS = (
+    "attempted",        # someone attempted an answer; OP hasn't said it failed
     "needs_info",       # too vague to answer until OP adds details
     "low_confidence",   # answering would need guesswork
 )
@@ -211,12 +215,20 @@ def normalize(node, repo=None, stars=None):
     }
     op = cand["author"]
     others = set()
+    last_at, last_who = "", ""   # latest message by a human
     for c in comments:
         for entry in [c] + c["replies"]:
             who = entry["author"]
-            if who != op and not is_bot(who):
+            if is_bot(who):
+                continue
+            if who != op:
                 others.add(who)
+            if (entry["created_at"] or "") > last_at:
+                last_at, last_who = entry["created_at"], who
     cand["other_commenters"] = len(others)
+    # When OP has had the last word after someone else replied: the time of
+    # that last message (second-answer candidates, see CLAUDE.md).
+    cand["op_replied_last_at"] = last_at if others and last_who == op else None
     return cand
 
 

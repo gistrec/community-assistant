@@ -12,8 +12,8 @@ discussion URLs::
 
 Permanent reasons (never shown again): answered, off_topic, not_a_question,
 skip_domain, promo, review_rejected, published.
-Recheck reasons (shown again once the thread changes): needs_info,
-low_confidence.
+Recheck reasons (shown again once the thread changes): attempted,
+needs_info, low_confidence.
 
 Do not mark drafts dropped because the review *call* failed - they should
 be retried by the next run. Local file write only; no network.

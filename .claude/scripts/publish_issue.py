@@ -188,7 +188,7 @@ def build_body(draft, cand, reviews, states):
         "## Checklist",
         "",
         "- [ ] I reviewed the original discussion",
-        "- [ ] I verified the thread still has no direct answer (nothing new since drafting)",
+        "- [ ] I verified the thread is still unsolved and nothing new was posted since drafting",
         "- [ ] I posted the reply manually",
     ]
     return "\n".join(parts) + "\n"

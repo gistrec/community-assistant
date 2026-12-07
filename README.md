@@ -14,7 +14,7 @@ Drafts only — the routine never writes to other people's repos.
 1. Searches GitHub (via GraphQL, `discover.py`) for discussions on the target topics in [`CLAUDE.md`](CLAUDE.md), restricted to:
    - **created** within the last **30 days**,
    - `closed = false` (the discussion is still open),
-   - `isAnswered = false`, `answer = null`, `answerChosenAt = null`, and no answer attempt from anyone but OP (comments and nested replies) — the draft must be the **first** substantive reply, so even a partial or unconfirmed attempt disqualifies the thread.
+   - `isAnswered = false`, `answer = null`, `answerChosenAt = null`, and no live answer attempt from anyone but OP (comments and nested replies). Normally the draft must be the **first** substantive reply, so even a partial or unconfirmed attempt disqualifies the thread. One exception: OP has reported every attempt as not working and nobody has replied for 3 days; then a second answer that tries something new is allowed.
 
    Threads a previous run already triaged are remembered in a local seen-cache (`.cache/seen.json`) and not read again unless they change.
 2. Drafts a short, practical reply where confidence is high or medium (medium drafts flag their uncertainty); low-confidence candidates are skipped.
