@@ -1,7 +1,7 @@
 # Community Assistant — project instructions
 
 This repo runs a daily routine that finds GitHub Discussions on selected
-technical topics that have no direct answer yet and drafts first replies for
+technical topics that have no working answer yet and drafts replies for
 me to review.
 
 ## Rules
@@ -31,12 +31,18 @@ me to review.
 
 - **Always read existing comments and the chosen answer (if any) before
   drafting.**
-- **First answer only.** Draft only when nobody has attempted a direct answer
-  yet — the draft must be the first substantive reply in the thread. If any
-  commenter other than OP has already proposed a solution, explanation,
-  workaround, or diagnosis — in a comment or in a nested reply, even a
-  partial, unconfirmed, or seemingly wrong one — skip the discussion. Correcting or extending existing answers is out
-  of scope for this routine.
+- **First answer, or a second one after a failed attempt.** Draft when
+  nobody has attempted a direct answer yet: the draft is the first
+  substantive reply in the thread. If any commenter other than OP has
+  already proposed a solution, explanation, workaround, or diagnosis — in a
+  comment or in a nested reply, even a partial, unconfirmed, or seemingly
+  wrong one — skip the discussion, with one exception (since 2026-12-07):
+  OP has replied to **every** such attempt that it did not solve the
+  problem, nobody has written since OP's last message for at least 3 days,
+  and the draft offers something that was not already tried. A second
+  answer never repeats, corrects or argues with the failed suggestions; it
+  may say in a few words why it differs. Attempts OP hasn't responded to
+  still disqualify the thread.
 - Comments that do **not** count as answer attempts: "+1" / "same issue",
   bot and automation notices, requests for more info ("can you post the full
   log?"), and OP's own follow-ups. Exception: OP answering their own question
@@ -69,7 +75,12 @@ Also welcome (treat as full search seeds, not just post-hoc filters):
 - geospatial algorithms
 - MCP (Model Context Protocol) servers / SDKs, FastMCP
 - Python web backend: FastAPI, pydantic, SQLAlchemy, Alembic, httpx
-- Infra / DevOps: Docker Compose, nginx, Cloudflare, S3 / boto3
+- Infra / DevOps: Docker, Docker Compose, nginx, Cloudflare, S3 / boto3
+- PostgreSQL / Redis
+- Kubernetes / Helm
+- Local LLM inference: llama.cpp, ollama
+- TypeScript / Node.js
+- Playwright
 
 Every topic above is eligible as a query keyword in the discussion search
 described under "Tooling". Don't restrict the candidate pool to only the
@@ -255,7 +266,7 @@ Issue body:
 ## Checklist
 
 - [ ] I reviewed the original discussion
-- [ ] I verified the thread still has no direct answer (nothing new since drafting)
+- [ ] I verified the thread is still unsolved and nothing new was posted since drafting
 - [ ] I posted the reply manually
 ```
 
@@ -278,8 +289,8 @@ block. A final verdict of `reject` is stated prominently there.
 - Skip **closed** discussions (`closed = true`) — the author isn't seeking
   more input.
 - Skip discussions where any comment already attempts a direct answer, even a
-  partial or unconfirmed one — drafts must be first answers (see "Discussion
-  handling").
+  partial or unconfirmed one, unless OP has reported every attempt as not
+  working (the second-answer exception in "Discussion handling").
 - Prefer categories where `category.isAnswerable = true` (Q&A-style).
 - Skip announcement / general / show-and-tell categories — no accepted
   answer is expected there.

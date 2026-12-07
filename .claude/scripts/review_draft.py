@@ -77,7 +77,12 @@ FALLBACK_TOPICS = [
     "geospatial algorithms",
     "MCP (Model Context Protocol) servers / SDKs, FastMCP",
     "Python web backend: FastAPI, pydantic, SQLAlchemy, Alembic, httpx",
-    "Infra / DevOps: Docker Compose, nginx, Cloudflare, S3 / boto3",
+    "Infra / DevOps: Docker, Docker Compose, nginx, Cloudflare, S3 / boto3",
+    "PostgreSQL / Redis",
+    "Kubernetes / Helm",
+    "Local LLM inference: llama.cpp, ollama",
+    "TypeScript / Node.js",
+    "Playwright",
 ]
 
 
@@ -86,7 +91,7 @@ SYSTEM_PROMPT_TEMPLATE = """You are a strict reviewer for an automated GitHub Di
 Apply the project's posting rules:
 1. Draft must be short, practical, and technically correct. Aim for 3-10 lines (code blocks included); up to about 15 lines is acceptable when the content needs it. Only flag length beyond that, or padding.
 2. Must NOT invent APIs, flags, compiler options, or library behaviors. Citing well-known patterns is fine; making up function names, signatures, or flags is not.
-3. The draft must be the FIRST substantive answer in the thread. If any existing comment or reply from someone other than the discussion author (OP) already attempts a direct answer (a solution, explanation, workaround, or diagnosis) - even a partial, unconfirmed, or wrong one - REJECT. Correcting or extending existing answers is out of scope for this bot. Comments like "+1", bot notices, requests for more info, and OP's own follow-ups do not count as answer attempts. Exception: OP answering their own question ("figured it out: ...") means the thread is solved - REJECT.
+3. The draft must be the FIRST substantive answer in the thread, with one exception. If any existing comment or reply from someone other than the discussion author (OP) already attempts a direct answer (a solution, explanation, workaround, or diagnosis) - even a partial, unconfirmed, or wrong one - REJECT, unless OP has replied to EVERY such attempt that it did not solve the problem and OP's reply is the latest message in the thread. Under that exception the draft must offer something not already tried: repeating a failed suggestion is 'duplication' - REJECT; correcting or arguing with the earlier answers is out of scope. Comments like "+1", bot notices, requests for more info, and OP's own follow-ups do not count as answer attempts. Exception: OP answering their own question ("figured it out: ...") means the thread is solved - REJECT.
 4. Must NOT mainly promote a specific tool, library, blog post, or someone's profile.
 5. Must NOT contain bare @<login> mentions anywhere. Only the markdown-link form is allowed: [@login](https://github.com/login). A bare "@login" in the draft is a HIGH-severity issue. Text inside code spans or code blocks (decorators, npm scopes) is not a mention.
 6. Must actually answer the question being asked, not a related one.
@@ -107,9 +112,9 @@ Return STRICT JSON only - no prose, no markdown, no code fences:
 Verdict rules:
 - approve: post as-is; no issues or only nitpicks.
 - revise: fixable problems (wording, tone, minor inaccuracy, missing caveat); core idea sound. The bot applies your issues to the draft and resubmits it for one re-review, so make each issue concrete and actionable.
-- reject: wrong, not the first answer in the thread, duplicative, promotional, off-topic, in a skip-domain, contains bare @-mentions, or otherwise should not be posted at all.
+- reject: wrong, not the first answer in the thread (outside the failed-attempt exception), duplicative, promotional, off-topic, in a skip-domain, contains bare @-mentions, or otherwise should not be posted at all.
 
-If any existing comment already attempts to answer the question, default to reject.
+If any existing comment already attempts to answer the question and OP has not reported that it failed, default to reject.
 """
 
 
@@ -143,11 +148,13 @@ def build_user_message(disc, topic, draft):
     lines = []
     for c in comments[:10]:
         c = c or {}
-        lines.append("- [" + _who(c.get("author"), op) + "] "
+        lines.append("- [" + _who(c.get("author"), op) + ", "
+                     + str(c.get("created_at") or "")[:10] + "] "
                      + _truncate(c.get("body", ""), 1500))
         for r in (c.get("replies") or [])[:10]:
             r = r or {}
-            lines.append("  - reply [" + _who(r.get("author"), op) + "] "
+            lines.append("  - reply [" + _who(r.get("author"), op) + ", "
+                         + str(r.get("created_at") or "")[:10] + "] "
                          + _truncate(r.get("body", ""), 1000))
     comments_block = "\n".join(lines) if lines else "(none)"
     total = disc.get("comment_total", len(comments))

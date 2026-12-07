@@ -14,7 +14,7 @@ Drafts only — the routine never writes to other people's repos.
 1. Searches GitHub (via GraphQL, `discover.py`) for discussions on the target topics in [`CLAUDE.md`](CLAUDE.md), restricted to:
    - **created** within the last **30 days**,
    - `closed = false` (the discussion is still open),
-   - `isAnswered = false`, `answer = null`, `answerChosenAt = null`, and no answer attempt from anyone but OP (comments and nested replies) — the draft must be the **first** substantive reply, so even a partial or unconfirmed attempt disqualifies the thread.
+   - `isAnswered = false`, `answer = null`, `answerChosenAt = null`, and no live answer attempt from anyone but OP (comments and nested replies). Normally the draft must be the **first** substantive reply, so even a partial or unconfirmed attempt disqualifies the thread. One exception: OP has reported every attempt as not working and nobody has replied for 3 days; then a second answer that tries something new is allowed.
 
    Threads a previous run already triaged are remembered in a local seen-cache (`.cache/seen.json`) and not read again unless they change.
 2. Drafts a short, practical reply where confidence is high or medium (medium drafts flag their uncertainty); low-confidence candidates are skipped.
@@ -55,6 +55,8 @@ Label lifecycle (the README badges count these labels):
 1. When closing a draft issue, replace `needs-review` with exactly one of `posted` (reply is live) or `skipped` (not posted); add `stale` if the thread went stale.
 2. Never remove `posted`. Outcome labels go on top of it: add `answer-accepted` when OP marks the reply as the answer (even after the issue is closed), or `answer-rejected` if OP turns it down.
 
+`.claude/scripts/close_draft.py` applies this through `gh`: `posted N --url <reply link>` (closes as completed and leaves a "Posted manually" comment), `skipped N… [--stale]` (closes as not planned), `accepted N` / `rejected N`. Add `--dry-run` to preview.
+
 Runs locally via launchd at 05:00, 13:00 and 21:00 (three runs a day because unanswered threads usually get a first reply within hours). Cloud routines can't be used: the Anthropic-hosted GitHub proxy blocks GraphQL, and Discussions are GraphQL-only. Install: `mkdir -p ~/Library/Logs/community-assistant && cp .claude/scripts/com.gistrec.community-assistant.daily.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/com.gistrec.community-assistant.daily.plist`. Logs go to `~/Library/Logs/community-assistant/`; a failed run (non-zero exit, or killed after 45 minutes) is also appended to `failed.log` there and raises a macOS notification. The wrapper `.claude/scripts/run_daily_local.sh` sources the gitignored `.env`. To run on demand, type `/daily` from here.
 
 The headless run signs in with your Claude account. An interactive sign-in expires; for an unattended job create a long-lived token with `claude setup-token`.
@@ -79,6 +81,7 @@ The agent can't call `gh` directly — the wrapper denies it, and the scripts' o
 | `.claude/scripts/discovery.json` | Search keywords, topic/language pairs, skipped categories. |
 | `.claude/scripts/review_draft.py` | Pre-publish ChatGPT review, advisory (called from `/daily`). |
 | `.claude/scripts/publish_issue.py` | Review record + `@mention` lint + live re-check, then `gh issue create` — the only write. |
+| `.claude/scripts/close_draft.py` | Manual: label + close reviewed drafts via `gh` (not used by `/daily`). |
 | `.claude/scripts/mark_seen.py` | Records triage decisions in `.cache/seen.json`. |
 | `.claude/scripts/ca_common.py` | Shared helpers (GraphQL, cache, lint). |
 | `.claude/scripts/run_daily_local.sh` | launchd wrapper: lock, timeout, secrets, permissions, logs. |
