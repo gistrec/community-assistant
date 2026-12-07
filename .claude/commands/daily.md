@@ -25,6 +25,9 @@ let `discover.py` create one (it prints the path as `dir`).
 python3 .claude/scripts/discover.py --out "$RUN"
 ```
 
+It takes about 3 minutes: give the Bash call a 600000 ms timeout so it
+runs in the foreground.
+
 One call runs all three discovery paths (global discussion search per
 keyword in `.claude/scripts/discovery.json`, the seed repos from
 `CLAUDE.md`, topic-based repo discovery), merges by URL and drops everything
