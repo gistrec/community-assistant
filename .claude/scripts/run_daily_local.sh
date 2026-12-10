@@ -61,10 +61,12 @@ RUN_TMP="$(mktemp -d "${TMPDIR:-/tmp}/ca-run.XXXXXX")"
 
 # The agent gets no direct `gh` at all. Every GitHub call goes through the
 # scripts below, whose only write is `gh issue create` on this repo.
+# The model is pinned so the cost of a run does not follow the CLI default.
 {
   echo "=== $(date) start"
   perl -e 'alarm shift; exec @ARGV or die "exec failed: $!\n"' "$MAX_SECONDS" \
     claude -p "/daily — use $RUN_TMP as the run directory (discover.py --out, draft and review files); the wrapper deletes it after the run, so skip cleanup." \
+      --model sonnet \
       --permission-mode auto \
       --allowedTools "Read" "Write" "Glob" "Grep" \
         "Bash(python3 .claude/scripts/discover.py:*)" \

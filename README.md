@@ -9,7 +9,7 @@ Drafts only — the routine never writes to other people's repos.
 
 ## How it works
 
-`/daily` runs three times a day in this repo:
+`/daily` runs once a day in this repo:
 
 1. Searches GitHub (via GraphQL, `discover.py`) for discussions on the target topics in [`CLAUDE.md`](CLAUDE.md), restricted to:
    - **created** within the last **30 days**,
@@ -57,7 +57,7 @@ Label lifecycle (the README badges count these labels):
 
 `.claude/scripts/close_draft.py` applies this through `gh`: `posted N --url <reply link>` (closes as completed and leaves a "Posted manually" comment), `skipped N… [--stale]` (closes as not planned), `accepted N` / `rejected N`. Add `--dry-run` to preview.
 
-Runs locally via launchd at 05:00, 13:00 and 21:00 (three runs a day because unanswered threads usually get a first reply within hours). Cloud routines can't be used: the Anthropic-hosted GitHub proxy blocks GraphQL, and Discussions are GraphQL-only. Install: `mkdir -p ~/Library/Logs/community-assistant && cp .claude/scripts/com.gistrec.community-assistant.daily.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/com.gistrec.community-assistant.daily.plist`. Logs go to `~/Library/Logs/community-assistant/`; a failed run (non-zero exit, or killed after 45 minutes) is also appended to `failed.log` there and raises a macOS notification. The wrapper `.claude/scripts/run_daily_local.sh` sources the gitignored `.env`. To run on demand, type `/daily` from here.
+Runs locally via launchd once a day at 13:00, on Sonnet (`--model sonnet` in the wrapper). Most runs find nothing to draft, so one run a day on a pinned model is enough. Cloud routines can't be used: the Anthropic-hosted GitHub proxy blocks GraphQL, and Discussions are GraphQL-only. Install: `mkdir -p ~/Library/Logs/community-assistant && cp .claude/scripts/com.gistrec.community-assistant.daily.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/com.gistrec.community-assistant.daily.plist`. Logs go to `~/Library/Logs/community-assistant/`; a failed run (non-zero exit, or killed after 45 minutes) is also appended to `failed.log` there and raises a macOS notification. The wrapper `.claude/scripts/run_daily_local.sh` sources the gitignored `.env`. To run on demand, type `/daily` from here.
 
 The headless run signs in with your Claude account. An interactive sign-in expires; for an unattended job create a long-lived token with `claude setup-token`.
 
